@@ -766,6 +766,49 @@ restoreFormDraft();
 
 loadCountries();
 
+  /* ذخیره هنگام تغییر وضعیت صفحه */
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "hidden"){
+    saveFormDraft();
+  } else {
+    restoreFormDraft();
+  }
+});
+
+/* ذخیره هنگام خروج صفحه از حافظه فعال */
+window.addEventListener("pagehide", () => {
+  saveFormDraft();
+});
+
+/* بازیابی هنگام بازگشت به صفحه */
+window.addEventListener("pageshow", () => {
+  restoreFormDraft();
+});
+
+/* بازیابی هنگام بازگشت تمرکز به مرورگر */
+window.addEventListener("focus", () => {
+  restoreFormDraft();
+});
+
+/* ذخیره پیش از بسته شدن یا بارگذاری مجدد */
+window.addEventListener("beforeunload", () => {
+  saveFormDraft();
+});
+
+/* ذخیره خودکار هنگام تایپ */
+document.getElementById("countryForm").addEventListener(
+  "input",
+  saveFormDraft
+);
+
+document.getElementById("countryForm").addEventListener(
+  "change",
+  saveFormDraft
+);
+
+/* بازیابی اولیه */
+restoreFormDraft();
+
 </script>
 </body>
 </html>
