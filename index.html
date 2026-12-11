@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101722">
+<title>WORLD MILITARY RANKING | Admin</title>
+<style>
+:root{--bg:#0b111a;--panel:#121c29;--panel2:#182536;--line:#29394d;--text:#edf3fa;--muted:#9aabc0;--red:#d93645;--green:#49bd8b;--gold:#d7ad55;--blue:#6d9ee8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#1a2b3d 0,transparent 42%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}.wrap{max-width:1180px;margin:auto;padding:20px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding:12px 0 20px;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(145deg,#293b50,#101722);border:1px solid #53677e;display:grid;place-items:center;color:#fff;font-weight:900;letter-spacing:-1px}.brand h1{font-size:clamp(16px,3vw,23px);margin:0;letter-spacing:.7px}.brand p{margin:5px 0 0;color:var(--muted);font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 13px;border-radius:9px;font-weight:700}.btn.primary{background:var(--red);border-color:var(--red);color:white}.btn:hover{filter:brightness(1.12)}.btn.danger{border-color:#71303a;color:#ff9da5;background:#2a1820}.btn.small{padding:7px 10px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.stat,.card{background:linear-gradient(160deg,var(--panel),#101925);border:1px solid var(--line);border-radius:14px}.stat{padding:16px}.stat strong{font-size:25px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:1fr;gap:16px}.card{padding:17px}.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.cardhead h2{font-size:16px;margin:0}.hint{color:var(--muted);font-size:12px;line-height:1.7}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:start;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-size:11px;font-weight:600}tbody tr:hover{background:#ffffff08}.country{display:flex;align-items:center;gap:9px;font-weight:700}.flag{font-size:23px}.score{font-weight:900;color:#9be0bf}.rank{color:var(--gold);font-weight:800}.empty{text-align:center;padding:35px 10px;color:var(--muted)}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted)}input{width:100%;background:#0b131e;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:11px;outline:none}input:focus{border-color:var(--blue)}input[type=number]{direction:ltr;text-align:left}.scoregrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.scoreitem{padding:10px;border:1px solid var(--line);border-radius:9px;background:#0d1622}.scoreitem label{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:7px}.scoreitem small{color:var(--muted)}.totalbar{display:flex;justify-content:space-between;align-items:center;padding:13px;border-radius:10px;background:#142b27;border:1px solid #285445;margin-top:13px}.totalbar strong{font-size:23px;color:#8ee0b6}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar input{max-width:250px}.note{font-size:11px;color:var(--muted);line-height:1.8;margin-top:12px}
+footer{text-align:center;color:#71849a;font-size:11px;padding:25px 0}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#193a30;border:1px solid #35775d;padding:11px 16px;border-radius:10px;display:none;z-index:10}.toast.show{display:block}
+[dir=ltr] .top,[dir=ltr] .cardhead{direction:ltr}[dir=ltr] th,[dir=ltr] td{text-align:left}
+@media(max-width:680px){.wrap{padding:13px}.top{align-items:flex-start;flex-direction:column}.actions{width:100%}.actions .btn{flex:1}.stats{gap:7px}.stat{padding:11px}.stat strong{font-size:21px}.stat span{font-size:10px}.formgrid,.scoregrid{grid-template-columns:1fr}.card{padding:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><div class="logo">WMR</div><div><h1>WORLD MILITARY RANKING</h1><p id="subtitle">پنل مدیریت رتبه‌بندی نظامی جهان</p></div></div>
+  <div class="actions">
+    <button class="btn" id="langBtn">English</button>
+    <button class="btn" id="exportBtn">خروجی JSON</button>
+    <button class="btn" id="importBtn">ورود JSON</button>
+    <input id="importFile" type="file" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<section class="stats">
+  <div class="stat"><strong id="countryCount">۰ / ۵۰</strong><span id="lblCountries">کشورهای ثبت‌شده</span></div>
+  <div class="stat"><strong id="topScore">—</strong><span id="lblTop">بالاترین امتیاز</span></div>
+  <div class="stat"><strong>۱۰۰</strong><span id="lblMax">حداکثر امتیاز</span></div>
+</section>
+
+<main class="layout">
+<section class="card">
+  <div class="cardhead"><div><h2 id="formTitle">افزودن کشور</h2><div class="hint" id="formHint">برای هر بخش، امتیازی تا سقف تعیین‌شده وارد کن.</div></div><button class="btn small" id="resetBtn">پاک کردن فرم</button></div>
+  <form id="countryForm">
+    <input type="hidden" id="editId">
+    <div class="formgrid">
+      <div class="field"><label id="labFa">نام کشور (فارسی)</label><input id="nameFa" maxlength="60" required placeholder="مثلاً ایران"></div>
+      <div class="field"><label id="labEn">Country name (English)</label><input id="nameEn" maxlength="60" required placeholder="Example: Iran"></div>
+      <div class="field"><label id="labFlag">پرچم (ایموجی)</label><input id="flag" maxlength="8" placeholder="🇮🇷"></div>
+      <div class="field"><label id="labDate">تاریخ ارزیابی</label><input id="evalDate" type="date"></div>
+    </div>
+    <div class="scoregrid" id="scoreFields"></div>
+    <div class="totalbar"><div><div id="totalLabel">امتیاز نهایی</div><small class="hint" id="totalHint">مجموع امتیازهای واردشده از ۱۰۰</small></div><strong id="liveTotal">۰٫۰</strong></div>
+    <div class="actions" style="margin-top:14px"><button class="btn primary" type="submit" id="saveBtn">ذخیره کشور</button><button class="btn" type="button" id="cancelBtn">انصراف از ویرایش</button></div>
+    <p class="note" id="formNote">این ابزار فقط یک پنل ثبت و رتبه‌بندی تحریریه‌ای است. امتیازها را بر اساس منابع عمومی و روش یکسان خودت وارد کن. برای شاخص‌های موشکی، پهپادی و بازدارندگی، از ارزیابی کلی و غیرعملیاتی استفاده کن؛ جزئیات فنی یا کاربردی تسلیحات در این پنل ثبت نمی‌شود.</p>
+  </form>
+</section>
+
+<section class="card">
+  <div class="cardhead"><div><h2 id="listTitle">فهرست رتبه‌بندی</h2><div class="hint" id="listHint">کشورها بر اساس امتیاز نهایی مرتب می‌شوند.</div></div><div class="toolbar"><input id="search" placeholder="جستجوی کشور..."><button class="btn small danger" id="clearAllBtn">حذف همه</button></div></div>
+  <div class="tablewrap"><table><thead><tr><th id="thRank">رتبه</th><th id="thCountry">کشور</th><th id="thScore">امتیاز</th><th id="thDate">تاریخ</th><th id="thActions">عملیات</th></tr></thead><tbody id="countryRows"></tbody></table><div class="empty" id="emptyState">هنوز کشوری ثبت نشده است. اولین کشور را از فرم بالا اضافه کن.</div></div>
+  <p class="note" id="listNote">اطلاعات در حافظه همین مرورگر ذخیره می‌شود؛ برای انتقال یا انتشار تغییرات، از خروجی JSON استفاده کن. داده‌های این مرورگر به‌طور خودکار با دستگاه‌های دیگر همگام نمی‌شوند.</p>
+</section>
+</main>
+<footer>WORLD MILITARY RANKING · EDITORIAL RANKING SYSTEM · v1.0</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const MAX_COUNTRIES=50, STORAGE_KEY="wmr_countries_v1";
+const criteria=[
+ {id:"land",fa:"نیروی زمینی",en:"Land forces",max:15},
+ {id:"air",fa:"نیروی هوایی",en:"Air forces",max:12},
+ {id:"naval",fa:"نیروی دریایی",en:"Naval forces",max:12},
+ {id:"personnel",fa:"نیروی انسانی",en:"Personnel",max:10},
+ {id:"strategic",fa:"موشکی و بازدارندگی راهبردی",en:"Missile & strategic deterrence (overall)",max:10},
+ {id:"uncrewed",fa:"پهپاد و سامانه‌های بدون سرنشین",en:"Uncrewed systems (overall)",max:8},
+ {id:"technology",fa:"فناوری و نوآوری نظامی",en:"Military technology & innovation",max:10},
+ {id:"industry",fa:"صنعت و تولید دفاعی",en:"Defense industry",max:8},
+ {id:"defense",fa:"پدافند و حفاظت دفاعی",en:"Defense & protection",max:8},
+ {id:"logistics",fa:"لجستیک و آمادگی سازمانی",en:"Logistics & organizational readiness",max:7}
+];
+let lang="fa", countries=load();
+const $=id=>document.getElementById(id);
+function load(){try{const x=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(x)?x:[]}catch{return []}}
+function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(countries));render()}
+function t(fa,en){return lang==="fa"?fa:en}
+function number(n){return lang==="fa"?Number(n).toLocaleString("fa-IR",{maximumFractionDigits:1}):Number(n).toFixed(1)}
+function total(c){return criteria.reduce((s,k)=>s+(Number(c.scores?.[k.id])||0),0)}
+function sorted(){return [...countries].sort((a,b)=>total(b)-total(a)||a.nameEn.localeCompare(b.nameEn))}
+function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2200)}
+function buildScores(){
+ $("scoreFields").innerHTML=criteria.map(c=>`<div class="scoreitem"><label for="s_${c.id}"><span>${t(c.fa,c.en)}</span><small>${t("سقف","Max")} ${number(c.max)}</small></label><input id="s_${c.id}" type="number" min="0" max="${c.max}" step=".1" value="0" inputmode="decimal"></div>`).join("");
+ criteria.forEach(c=>$("s_"+c.id).addEventListener("input",updateTotal));
+}
+function updateTotal(){
+ let sum=0;criteria.forEach(c=>{let el=$("s_"+c.id);let v=Math.max(0,Math.min(c.max,Number(el.value)||0));sum+=v});
+ $("liveTotal").textContent=number(sum);
+}
+function render(){
+ const list=sorted(), q=$("search").value.trim().toLowerCase();
+ $("countryCount").textContent=number(countries.length)+" / "+number(MAX_COUNTRIES);
+ $("topScore").textContent=list.length?number(total(list[0])):"—";
+ const filtered=list.filter(c=>(c.nameFa+" "+c.nameEn).toLowerCase().includes(q));
+ $("countryRows").innerHTML=filtered.map((c)=>{let rank=list.findIndex(x=>x.id===c.id)+1;return `<tr><td class="rank">#${number(rank)}</td><td><div class="country"><span class="flag">${escapeHtml(c.flag||"🌐")}</span><span>${escapeHtml(lang==="fa"?c.nameFa:c.nameEn)}<br><small style="color:var(--muted);font-weight:400">${escapeHtml(lang==="fa"?c.nameEn:c.nameFa)}</small></span></div></td><td class="score">${number(total(c))} / ۱۰۰</td><td>${escapeHtml(c.evalDate||"—")}</td><td><button class="btn small" onclick="editCountry('${c.id}')">${t("ویرایش","Edit")}</button> <button class="btn small danger" onclick="deleteCountry('${c.id}')">${t("حذف","Delete")}</button></td></tr>`}).join("");
+ $("emptyState").style.display=filtered.length?"none":"block";
+ $("emptyState").textContent=countries.length?t("نتیجه‌ای پیدا نشد.","No matching country found."):t("هنوز کشوری ثبت نشده است. اولین کشور را از فرم بالا اضافه کن.","No countries yet. Add the first country using the form above.");
+}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function resetForm(){
+ $("countryForm").reset();$("editId").value="";$("formTitle").textContent=t("افزودن کشور","Add country");$("saveBtn").textContent=t("ذخیره کشور","Save country");$("evalDate").value=new Date().toISOString().slice(0,10);criteria.forEach(c=>$("s_"+c.id).value=0);updateTotal();
+}
+window.editCountry=id=>{
+ const c=countries.find(x=>x.id===id);if(!c)return;
+ $("editId").value=id;$("nameFa").value=c.nameFa;$("nameEn").value=c.nameEn;$("flag").value=c.flag||"";$("evalDate").value=c.evalDate||"";
+ criteria.forEach(k=>$("s_"+k.id).value=c.scores?.[k.id]??0);
+ $("formTitle").textContent=t("ویرایش کشور","Edit country");$("saveBtn").textContent=t("ذخیره تغییرات","Save changes");updateTotal();window.scrollTo({top:0,behavior:"smooth"});
+};
+window.deleteCountry=id=>{
+ const c=countries.find(x=>x.id===id);if(!c)return;
+ if(confirm(t("کشور حذف شود؟","Delete this country?"))){countries=countries.filter(x=>x.id!==id);persist();toast(t("کشور حذف شد","Country deleted"))}
+};
+$("countryForm").addEventListener("submit",e=>{
+ e.preventDefault();const id=$("editId").value;
+ if(!id&&countries.length>=MAX_COUNTRIES){toast(t("حداکثر ۵۰ کشور مجاز است.","Maximum 50 countries allowed."));return}
+ const nameFa=$("nameFa").value.trim(),nameEn=$("nameEn").value.trim();
+ if(!nameFa||!nameEn)return;
+ const scores={};criteria.forEach(k=>{const v=Number($("s_"+k.id).value)||0;if(v<0||v>k.max)throw new Error("invalid score");scores[k.id]=Math.round(v*10)/10});
+ const item={id:id||("c_"+Date.now()+"_"+Math.random().toString(36).slice(2,7)),nameFa,nameEn,flag:$("flag").value.trim(),evalDate:$("evalDate").value,scores};
+ if(id)countries=countries.map(c=>c.id===id?item:c);else countries.push(item);
+ persist();resetForm();toast(t("اطلاعات ذخیره شد","Country saved"));
+});
+$("resetBtn").onclick=resetForm;$("cancelBtn").onclick=resetForm;$("search").oninput=render;
+$("clearAllBtn").onclick=()=>{if(countries.length&&confirm(t("تمام کشورها حذف شوند؟ این کار قابل بازگشت نیست.","Delete all countries? This cannot be undone."))){countries=[];persist();resetForm()}};
+$("exportBtn").onclick=()=>{
+ const blob=new Blob([JSON.stringify({app:"WORLD MILITARY RANKING",version:1,exportedAt:new Date().toISOString(),countries},null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="wmr-countries.json";a.click();URL.revokeObjectURL(a.href);
+};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{const parsed=JSON.parse(await file.text());const arr=Array.isArray(parsed)?parsed:parsed.countries;if(!Array.isArray(arr))throw 0;
+  if(arr.length>MAX_COUNTRIES)throw new Error("limit");
+  const valid=arr.map(c=>{const scores={};criteria.forEach(k=>{scores[k.id]=Math.max(0,Math.min(k.max,Number(c.scores?.[k.id])||0))});return{id:String(c.id||("c_"+Date.now()+Math.random())),nameFa:String(c.nameFa||""),nameEn:String(c.nameEn||""),flag:String(c.flag||""),evalDate:String(c.evalDate||""),scores}}).filter(c=>c.nameFa&&c.nameEn);
+  countries=valid;persist();toast(t("فایل با موفقیت وارد شد.","Import completed."));
+ }catch(err){alert(err.message==="limit"?t("فایل بیشتر از ۵۰ کشور دارد.","File contains more than 50 countries."):t("فایل JSON معتبر نیست.","Invalid JSON file."))}
+ e.target.value="";
+};
+const translations={
+ fa:{dir:"rtl",subtitle:"پنل مدیریت رتبه‌بندی نظامی جهان",lblCountries:"کشورهای ثبت‌شده",lblTop:"بالاترین امتیاز",lblMax:"حداکثر امتیاز",export:"خروجی JSON",import:"ورود JSON",formTitle:"افزودن کشور",formHint:"برای هر بخش، امتیازی تا سقف تعیین‌شده وارد کن.",reset:"پاک کردن فرم",labFa:"نام کشور (فارسی)",labEn:"نام کشور (انگلیسی)",labFlag:"پرچم (ایموجی)",labDate:"تاریخ ارزیابی",total:"امتیاز نهایی",totalHint:"مجموع امتیازهای واردشده از ۱۰۰",save:"ذخیره کشور",cancel:"انصراف از ویرایش",listTitle:"فهرست رتبه‌بندی",listHint:"کشورها بر اساس امتیاز نهایی مرتب می‌شوند.",search:"جستجوی کشور...",clear:"حذف همه",rank:"رتبه",country:"کشور",score:"امتیاز",date:"تاریخ",actions:"عملیات",formNote:"این ابزار فقط یک پنل ثبت و رتبه‌بندی تحریریه‌ای است. امتیازها را بر اساس منابع عمومی و روش یکسان خودت وارد کن. برای شاخص‌های موشکی، پهپادی و بازدارندگی، از ارزیابی کلی و غیرعملیاتی استفاده کن؛ جزئیات فنی یا کاربردی تسلیحات در این پنل ثبت نمی‌شود.",listNote:"اطلاعات در حافظه همین مرورگر ذخیره می‌شود؛ برای انتقال یا انتشار تغییرات، از خروجی JSON استفاده کن. داده‌های این مرورگر به‌طور خودکار با دستگاه‌های دیگر همگام نمی‌شوند."},
+ en:{dir:"ltr",subtitle:"Global military ranking administration panel",lblCountries:"Countries entered",lblTop:"Highest score",lblMax:"Maximum score",export:"Export JSON",import:"Import JSON",formTitle:"Add country",formHint:"Enter a score up to the maximum for each category.",reset:"Clear form",labFa:"Country name (Persian)",labEn:"Country name (English)",labFlag:"Flag (emoji)",labDate:"Evaluation date",total:"Final score",totalHint:"Sum of entered scores out of 100",save:"Save country",cancel:"Cancel edit",listTitle:"Ranking table",listHint:"Countries are sorted by final score.",search:"Search countries...",clear:"Delete all",rank:"Rank",country:"Country",score:"Score",date:"Date",actions:"Actions",formNote:"This is an editorial data-entry and ranking panel. Enter scores using public sources and a consistent methodology. For missile, uncrewed-system and deterrence categories, use broad non-operational assessments; technical or weapon-use details are not collected.",listNote:"Data is stored in this browser only. Use JSON export to transfer or publish changes. Browser data does not automatically sync across devices."}
+};
+function applyLanguage(){
+ const x=translations[lang];document.documentElement.lang=lang;document.documentElement.dir=x.dir;
+ $("langBtn").textContent=lang==="fa"?"English":"فارسی";
+ const map={subtitle:"subtitle",lblCountries:"lblCountries",lblTop:"lblTop",lblMax:"lblMax",export:"exportBtn",import:"importBtn",formHint:"formHint",reset:"resetBtn",labFa:"labFa",labEn:"labEn",labFlag:"labFlag",labDate:"labDate",total:"totalLabel",totalHint:"totalHint",save:"saveBtn",cancel:"cancelBtn",listTitle:"listTitle",listHint:"listHint",clear:"clearAllBtn",rank:"thRank",country:"thCountry",score:"thScore",date:"thDate",actions:"thActions",formNote:"formNote",listNote:"listNote"};
+ Object.entries(map).forEach(([k,id])=>$(id).textContent=x[k]);
+ $("formTitle").textContent=$("editId").value?x.formTitle.replace(lang==="fa"?"افزودن کشور":"Add country",lang==="fa"?"ویرایش کشور":"Edit country"):x.formTitle;
+ $("search").placeholder=x.search;render();buildScores();resetForm();
+}
+$("langBtn").onclick=()=>{lang=lang==="fa"?"en":"fa";applyLanguage()};
+buildScores();$("evalDate").value=new Date().toISOString().slice(0,10);applyLanguage();render();
+</script>
+</body></html>
