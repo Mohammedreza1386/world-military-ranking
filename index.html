@@ -428,58 +428,91 @@ ${f.key==="name"?"required":""}>
 restoreFormDraft();
 }
 
-/* ذخیره خودکار پیش‌نویس */
+/* ذخیره مطمئن پیش‌نویس فرم */
 function saveFormDraft(){
-const form=document.getElementById("countryForm");
-if(!form)return;
+  const form = document.getElementById("countryForm");
+  if(!form) return;
 
-const draft={
-editId:document.getElementById("editId").value,
-values:{}
-};
+  const draft = {
+    editId: document.getElementById("editId")?.value || "",
+    values: {},
+    savedAt: Date.now()
+  };
 
-form.querySelectorAll("input").forEach(input=>{
-if(input.id)draft.values[input.id]=input.value;
-});
+  form.querySelectorAll("input").forEach(input => {
+    if(input.id){
+      draft.values[input.id] = input.value;
+    }
+  });
 
-try{
-localStorage.setItem(WMR_DRAFT_KEY,JSON.stringify(draft));
-}catch(error){
-console.error("Draft save failed:",error);
+  const data = JSON.stringify(draft);
+
+  try {
+    localStorage.setItem(WMR_DRAFT_KEY, data);
+  } catch(error) {
+    console.error("Local storage save failed:", error);
+  }
+
+  try {
+    sessionStorage.setItem(WMR_DRAFT_KEY, data);
+  } catch(error) {
+    console.error("Session storage save failed:", error);
+  }
 }
-}
 
-/* بازیابی پیش‌نویس ذخیره‌شده */
+/* بازیابی پیش‌نویس */
 function restoreFormDraft(){
-try{
-const saved=localStorage.getItem(WMR_DRAFT_KEY);
-if(!saved)return;
+  let draft = null;
 
-const draft=JSON.parse(saved);
-if(!draft||!draft.values)return;
+  try {
+    const localData = localStorage.getItem(WMR_DRAFT_KEY);
+    const sessionData = sessionStorage.getItem(WMR_DRAFT_KEY);
 
-const editId=document.getElementById("editId");
-if(editId)editId.value=draft.editId||"";
+    const localDraft = localData ? JSON.parse(localData) : null;
+    const sessionDraft = sessionData ? JSON.parse(sessionData) : null;
 
-Object.entries(draft.values).forEach(([id,value])=>{
-const input=document.getElementById(id);
-if(input)input.value=value??"";
-});
+    if(localDraft && sessionDraft){
+      draft = (localDraft.savedAt || 0) >=
+              (sessionDraft.savedAt || 0)
+        ? localDraft
+        : sessionDraft;
+    } else {
+      draft = localDraft || sessionDraft;
+    }
+  } catch(error) {
+    console.error("Draft reading failed:", error);
+    return;
+  }
 
-const message=document.getElementById("adminMessage");
-if(message)message.textContent="پیش‌نویس قبلی فرم بازیابی شد.";
-}catch(error){
-console.error("Draft restore failed:",error);
+  if(!draft || !draft.values) return;
+
+  const editId = document.getElementById("editId");
+  if(editId) editId.value = draft.editId || "";
+
+  Object.entries(draft.values).forEach(([id, value]) => {
+    const input = document.getElementById(id);
+    if(input) input.value = value ?? "";
+  });
+
+  const message = document.getElementById("adminMessage");
+  if(message){
+    message.textContent = "پیش‌نویس قبلی فرم بازیابی شد.";
+  }
 }
-}
 
-/* پاک کردن پیش‌نویس */
+/* پاک کردن پیش‌نویس پس از ذخیره موفق */
 function clearFormDraft(){
-try{
-localStorage.removeItem(WMR_DRAFT_KEY);
-}catch(error){
-console.error(error);
-}
+  try {
+    localStorage.removeItem(WMR_DRAFT_KEY);
+  } catch(error) {
+    console.error(error);
+  }
+
+  try {
+    sessionStorage.removeItem(WMR_DRAFT_KEY);
+  } catch(error) {
+    console.error(error);
+  }
 }
 
 /* انتقال اطلاعات کشور به فرم */
