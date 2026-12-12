@@ -777,15 +777,26 @@ function renderTable(){
    </div></td>`:"";
 
   return `<tr>
-   <td class="rank">#${fmt(rank)}</td>
-   <td><strong>${esc(displayName)}</strong>
-    <div class="muted small">${esc(language==="en"?c.name:c.name_en||"")}</div></td>
-   <td class="score">${c.score.toFixed(2)} / 100</td>
-   <td>${c.coverage.toFixed(1)}%</td>
-   <td>${hasStat(c,"active")?fmt(getStat(c,"active")):"—"}</td>
-   <td>${hasStat(c,"budget")?fmt(getStat(c,"budget")):"—"}</td>
-   ${actions}
-  </tr>`;
+  <td class="rank">#${fmt(rank)}</td>
+
+  <td class="flag-column">
+    ${getCountryFlag(c)}
+  </td>
+
+  <td>
+    <strong>${esc(displayName)}</strong>
+    <div class="muted small">
+      ${esc(language==="en"?c.name:c.name_en||"")}
+    </div>
+  </td>
+
+  <td class="score">${c.score.toFixed(2)} / 100</td>
+  <td>${c.coverage.toFixed(1)}%</td>
+  <td>${hasStat(c,"active")?fmt(getStat(c,"active")):"—"}</td>
+  <td>${hasStat(c,"budget")?fmt(getStat(c,"budget")):"—"}</td>
+
+  ${actions}
+</tr>`;
  }).join("");
 }
 
