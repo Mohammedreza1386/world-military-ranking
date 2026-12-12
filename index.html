@@ -558,6 +558,27 @@ function esc(v){
  }[c]));
 }
 
+ /* تبدیل کد ISO کشور به تصویر پرچم */
+function getCountryFlag(country) {
+  const code = String(
+    country.stats?.flag_code || ""
+  ).trim().toLowerCase();
+
+  if (!/^[a-z]{2}$/.test(code)) {
+    return '<span class="flag-placeholder">—</span>';
+  }
+
+  return `
+    <img
+      class="country-flag"
+      src="https://flagcdn.com/w80/${code}.png"
+      alt="پرچم ${esc(country.name)}"
+      loading="lazy"
+      onerror="this.outerHTML='<span class=&quot;flag-placeholder&quot;>—</span>'"
+    >
+  `;
+}
+
 function getStat(country,key){
  return country.stats&&country.stats[key]!==undefined&&country.stats[key]!==null&&country.stats[key]!==""?
   Number(country.stats[key]):null;
