@@ -886,6 +886,8 @@ function fillForm(country){
  document.getElementById("editId").value=country.id;
  document.getElementById("f_name").value=country.name||"";
  document.getElementById("f_name_en").value=country.name_en||"";
+ document.getElementById("f_flag_code").value =
+  country.stats?.flag_code || "";
 
  allFields.forEach(f=>{
   const input=document.getElementById("f_"+f.key);
