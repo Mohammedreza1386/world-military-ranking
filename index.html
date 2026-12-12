@@ -1,0 +1,1128 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1019">
+<title>WORLD MILITARY RANKING PRO</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+ --bg:#080d15;
+ --panel:#111a27;
+ --panel2:#192536;
+ --line:#2b394b;
+ --text:#f4f2e9;
+ --muted:#a3afbd;
+ --gold:#e4bd63;
+ --gold2:#f6d98d;
+ --green:#83c79a;
+ --red:#d84c52;
+ --shadow:0 12px 35px #0005;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ margin:0;
+ background:
+ radial-gradient(ellipse at 50% -20%,#26364b 0,transparent 55%),
+ var(--bg);
+ color:var(--text);
+ font-family:Tahoma,Arial,sans-serif;
+}
+button,input,select{font:inherit}
+button{
+ cursor:pointer;
+ border:1px solid var(--line);
+ border-radius:11px;
+ padding:11px 15px;
+ background:var(--panel2);
+ color:var(--text);
+ transition:.2s;
+}
+button:hover{border-color:var(--gold);transform:translateY(-1px)}
+button.primary{
+ background:linear-gradient(135deg,#d3a94f,#f0d58b);
+ border-color:var(--gold);
+ color:#17130a;
+ font-weight:bold;
+}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.top{
+ position:relative;
+ overflow:hidden;
+ padding:25px 4%;
+ background:linear-gradient(115deg,#101a29,#1c2a3b 60%,#292719);
+ border-bottom:1px solid #806b3c;
+ box-shadow:var(--shadow);
+}
+.top:after{
+ content:"";
+ position:absolute;
+ width:240px;height:240px;
+ border:1px solid #e4bd6322;
+ border-radius:50%;
+ left:-80px;top:-130px;
+ box-shadow:0 0 0 25px #e4bd6308,0 0 0 50px #e4bd6305;
+ pointer-events:none;
+}
+.topline,.section-title{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ flex-wrap:wrap;
+ position:relative;
+ z-index:1;
+}
+.brand{
+ font-weight:900;
+ letter-spacing:1.5px;
+ font-size:clamp(19px,3vw,30px);
+}
+.brand span{color:var(--gold)}
+.subtitle{color:var(--muted);font-size:12px;margin-top:9px}
+.actions,.toolbar,.form-actions,.country-actions{
+ display:flex;gap:8px;flex-wrap:wrap;
+}
+main{max-width:1350px;margin:auto;padding:25px 4% 55px}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:14px;
+ margin-bottom:20px;
+}
+.stat,.panel{
+ background:linear-gradient(145deg,#172333,#101925);
+ border:1px solid var(--line);
+ border-radius:16px;
+ padding:18px;
+ box-shadow:var(--shadow);
+}
+.stat{position:relative;overflow:hidden}
+.stat:after{
+ content:"";
+ position:absolute;
+ right:0;top:0;bottom:0;
+ width:3px;background:var(--gold);
+}
+.stat small{color:var(--muted)}
+.stat strong{
+ display:block;
+ color:var(--gold2);
+ font-size:27px;
+ margin-top:9px;
+ overflow-wrap:anywhere;
+}
+.panel{margin-bottom:18px}
+.section-title h3{margin:0;font-size:18px}
+.section-title h4{margin:0;color:var(--gold2)}
+.tag,.badge{
+ display:inline-block;
+ padding:6px 10px;
+ border-radius:20px;
+ background:#40351e;
+ border:1px solid #806b3c;
+ color:var(--gold2);
+ font-size:10px;
+ letter-spacing:.3px;
+}
+.toolbar{margin:18px 0}
+input,select{
+ background:#0b1420;
+ color:var(--text);
+ border:1px solid var(--line);
+ border-radius:10px;
+ padding:12px;
+ min-width:0;
+ outline:none;
+}
+input:focus,select:focus{
+ border-color:var(--gold);
+ box-shadow:0 0 0 3px #e4bd6318;
+}
+.toolbar input{flex:1;min-width:180px}
+.table-wrap{
+ overflow-x:auto;
+ border:1px solid var(--line);
+ border-radius:12px;
+}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th,td{
+ padding:14px 11px;
+ text-align:right;
+ border-bottom:1px solid #29394a;
+}
+th{
+ color:var(--gold2);
+ font-size:12px;
+ background:#1b2939;
+ white-space:nowrap;
+}
+tbody tr{background:#121d2a;transition:.15s}
+tbody tr:nth-child(even){background:#162231}
+tbody tr:hover{background:#263548}
+tbody tr:last-child td{border-bottom:0}
+.rank{font-weight:bold;color:var(--gold2)}
+.score{font-weight:bold;color:var(--green)}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.admin{margin-top:20px}
+.hidden{display:none!important}
+.form-grid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:12px;
+}
+.field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.field label{font-size:12px;color:var(--gold2);line-height:1.7}
+.field input{width:100%}
+.field small{font-size:10px;color:#91a0b1;line-height:1.7}
+.group{
+ margin-top:22px;
+ padding:17px 0 0;
+ border-top:1px solid var(--line);
+}
+.group h4{margin:0 0 14px}
+.notice{
+ padding:13px;
+ border-radius:11px;
+ background:#172b25;
+ border:1px solid #31543d;
+ color:#b9e3c2;
+ margin:14px 0;
+ line-height:1.9;
+}
+.method{
+ padding:15px;
+ background:#0c1520;
+ border:1px solid var(--line);
+ border-right:3px solid var(--gold);
+ border-radius:11px;
+ line-height:2;
+ font-size:12px;
+ color:var(--muted);
+ margin:16px 0 0;
+}
+.footer{
+ text-align:center;
+ color:var(--muted);
+ font-size:11px;
+ margin-top:30px;
+ padding:20px 10px;
+ border-top:1px solid var(--line);
+}
+#loginModal{
+ position:fixed;inset:0;z-index:9999;
+ background:#000d;
+ display:flex;align-items:center;justify-content:center;
+ padding:18px;
+ backdrop-filter:blur(7px);
+}
+.login-box{
+ width:100%;max-width:390px;
+ padding:25px;
+ background:linear-gradient(145deg,#1b293a,#101925);
+ border:1px solid #806b3c;
+ border-radius:18px;
+ box-shadow:var(--shadow);
+}
+.login-box h2{margin-top:0;color:var(--gold2)}
+.login-box label{
+ display:block;color:var(--muted);
+ font-size:13px;margin:14px 0 7px;
+}
+.login-box input,.login-box button{width:100%;margin-top:8px}
+.login-error{color:#ff858b;font-size:12px;line-height:1.8;min-height:20px}
+
+/* نمایش ویژه سه رتبه نخست */
+tbody tr:nth-child(1) td:first-child,
+tbody tr:nth-child(2) td:first-child,
+tbody tr:nth-child(3) td:first-child{
+ color:var(--gold2);
+ font-weight:900;
+}
+
+/* موبایل */
+@media(max-width:700px){
+ main{padding:15px 3% 35px}
+ .top{padding:19px 3%}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat{padding:14px}
+ .stat strong{font-size:22px}
+ .panel{padding:13px;border-radius:13px}
+ .section-title h3{font-size:16px}
+ .toolbar input{flex-basis:100%}
+ .toolbar select{flex:1}
+}
+@media(max-width:430px){
+ .form-grid{grid-template-columns:1fr}
+ .stats{gap:8px}
+ .stat{padding:12px}
+ .stat strong{font-size:20px}
+ .actions{width:100%}
+ .actions button{flex:1;padding:9px 7px;font-size:12px}
+ .form-actions button{flex:1}
+ .brand{font-size:18px}
+ .subtitle{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+ <div class="topline">
+  <div>
+   <div class="brand">WORLD <span>MILITARY</span> RANKING</div>
+   <div class="subtitle" id="subtitle">سامانه جامع رتبه‌بندی آماری نظامی جهان</div>
+  </div>
+  <div class="actions">
+   <button id="langBtn" onclick="toggleLanguage()">English</button>
+   <button id="loginBtn" onclick="showLogin()">ورود مدیر</button>
+   <button id="logoutBtn" class="hidden" onclick="logout()">خروج مدیر</button>
+  </div>
+ </div>
+</header>
+
+<main>
+ <section class="stats">
+  <div class="stat">
+   <small>تعداد کشورهای ثبت‌شده</small>
+   <strong id="countryCount">۰</strong>
+  </div>
+  <div class="stat">
+   <small>بالاترین امتیاز</small>
+   <strong id="topScore">—</strong>
+  </div>
+  <div class="stat">
+   <small>آخرین به‌روزرسانی</small>
+   <strong id="updatedAt" style="font-size:15px">—</strong>
+  </div>
+ </section>
+
+ <section class="panel">
+  <div class="section-title">
+   <h3 id="rankingTitle">رتبه‌بندی جهانی</h3>
+   <span class="tag">WORLD RANKING PRO</span>
+  </div>
+
+  <div class="toolbar">
+   <input id="search" placeholder="جستجوی کشور..." oninput="renderTable()">
+   <select id="sort" onchange="renderTable()">
+    <option value="score">مرتب‌سازی بر اساس امتیاز</option>
+    <option value="name">مرتب‌سازی بر اساس نام</option>
+    <option value="budget">بودجه دفاعی</option>
+   </select>
+   <button onclick="loadCountries()">↻ بروزرسانی</button>
+  </div>
+
+  <div class="table-wrap">
+   <table>
+    <thead><tr>
+     <th>رتبه</th><th>کشور</th><th>امتیاز کل</th><th>پوشش داده</th>
+     <th>نیروی فعال</th><th>بودجه (میلیارد دلار)</th>
+     <th id="actionHead" class="hidden">مدیریت</th>
+    </tr></thead>
+    <tbody id="tableBody">
+     <tr><td colspan="7">در حال دریافت اطلاعات...</td></tr>
+    </tbody>
+   </table>
+  </div>
+
+  <div class="method">
+   <b>روش محاسبه:</b>
+   نیمی از امتیاز هر معیار بر اساس معیار ثابت جهانی و نیم دیگر بر اساس مقایسه با کشورهای ثبت‌شده محاسبه می‌شود. داده‌های ناموجود از محاسبه آن بخش کنار گذاشته می‌شوند و درصد پوشش جداگانه نمایش داده می‌شود. این رتبه‌بندی یک شاخص آماری تقریبی است و پیش‌بینی نتیجه درگیری نظامی نیست.
+  </div>
+ </section>
+
+ <section class="panel admin hidden" id="adminPanel">
+  <div class="section-title">
+   <h3>پنل جامع مدیریت کشورها</h3>
+   <span class="tag">ADMIN PANEL</span>
+  </div>
+
+  <div id="adminMessage" class="notice">وارد حساب مدیر شده‌اید.</div>
+
+  <form id="countryForm">
+   <input type="hidden" id="editId">
+
+   <div class="field" style="max-width:500px;margin-bottom:15px">
+    <label for="f_name">نام کشور (فارسی) *</label>
+    <input id="f_name" required maxlength="100" placeholder="مثلاً ایران">
+   </div>
+
+   <div class="field" style="max-width:500px;margin-bottom:15px">
+    <label for="f_name_en">نام کشور (انگلیسی)</label>
+    <input id="f_name_en" maxlength="100" placeholder="Country name">
+   </div>
+
+   <div id="fields"></div>
+
+   <div class="field" style="max-width:500px;margin-top:18px">
+    <label for="f_data_year">سال داده‌ها</label>
+    <input id="f_data_year" type="number" min="1900" max="2100" placeholder="مثلاً 2026">
+   </div>
+
+   <div class="field" style="max-width:500px;margin-top:12px">
+    <label for="f_source_notes">منابع و توضیحات داده‌ها</label>
+    <input id="f_source_notes" maxlength="1000" placeholder="نام منبع یا توضیحات">
+   </div>
+
+   <div class="form-actions" style="margin-top:18px">
+    <button type="submit" class="primary" id="saveBtn">ذخیره کشور</button>
+    <button type="button" onclick="resetForm()">پاک کردن فرم</button>
+    <button type="button" onclick="exportData()">خروجی JSON</button>
+   </div>
+  </form>
+ </section>
+
+ <div class="footer">WORLD MILITARY RANKING · GLOBAL PUBLIC STATISTICS INDEX</div>
+</main>
+
+<div id="loginModal" class="hidden">
+ <div class="login-box">
+  <h2>ورود مدیر</h2>
+  <p class="muted small">برای دسترسی به پنل مدیریت وارد حساب خود شوید.</p>
+
+  <label for="adminEmailInput">ایمیل مدیر</label>
+  <input id="adminEmailInput" type="email" autocomplete="username" value="manochehrimohammad974@gmail.com">
+
+  <label for="adminPasswordInput">رمز عبور</label>
+  <input id="adminPasswordInput" type="password" autocomplete="current-password" placeholder="رمز عبور">
+
+  <button type="button" class="primary" id="loginSubmitBtn" onclick="loginWithPassword()">ورود به پنل مدیریت</button>
+  <button type="button" onclick="closeLogin()">انصراف</button>
+  <div id="loginError" class="login-error"></div>
+ </div>
+</div>
+
+<script>
+  
+"use strict";
+
+const SUPABASE_URL="https://rbwnruuncdeusviwyeic.supabase.co";
+const SUPABASE_KEY="sb_publishable_re85P8GcildLKVWDQRKR9A_qJrgbiNj";
+const ADMIN_EMAIL="manochehrimohammad974@gmail.com";
+const DRAFT_KEY="wmr_complete_draft_v2";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let countries=[],isAdmin=false,language="fa";
+
+/*
+ معیارهای ثابت جهانی
+*/
+const categories=[
+ {key:"personnel",label:"۱. نیروی انسانی",weight:8,fields:[
+  ["active","نیروی انسانی فعال","نفر",2000000],
+  ["reserve","نیروی ذخیره","نفر",5000000]
+ ]},
+ {key:"land",label:"۲. نیروی زمینی",weight:10,fields:[
+  ["tanks","تانک‌ها","دستگاه",10000],
+  ["armored","خودروهای زرهی","دستگاه",50000],
+  ["artillery","توپخانه و سامانه‌های پشتیبانی زمینی","واحد",20000]
+ ]},
+ {key:"air",label:"۳. نیروی هوایی",weight:10,fields:[
+  ["combatAircraft","هواگردهای رزمی","فروند",3000],
+  ["transportAircraft","هواگردهای ترابری","فروند",1000],
+  ["helicopters","بالگردها","فروند",3000]
+ ]},
+ {key:"naval",label:"۴. نیروی دریایی",weight:9,fields:[
+  ["navalShips","شناورهای نظامی","فروند",1000],
+  ["submarines","زیردریایی‌ها","فروند",100],
+  ["carriers","ناوهای هواپیمابر","فروند",20]
+ ]},
+ {key:"missile",label:"۵. شاخص موشکی",weight:8,fields:[
+  ["missileSystems","تعداد کلی سامانه‌های موشکی ثبت‌شده","واحد",3000],
+  ["missileInventory","تعداد کلی موشک‌های ثبت‌شده در منابع عمومی","عدد",20000]
+ ]},
+ {key:"unmanned",label:"۶. پهپاد و سامانه‌های بدون سرنشین",weight:7,fields:[
+  ["militaryDrones","تعداد کلی پهپادهای نظامی","دستگاه",20000],
+  ["unmannedSystems","سایر سامانه‌های بدون سرنشین","دستگاه",10000]
+ ]},
+ {key:"nuclear",label:"۷. شاخص توانمندی هسته‌ای",weight:5,fields:[
+  ["publicNuclearCount","تعداد کلاهک‌های اعلام‌شده در منابع عمومی","عدد",10000]
+ ]},
+ {key:"budget",label:"۸. بودجه نظامی",weight:8,fields:[
+  ["budget","بودجه سالانه دفاعی","میلیارد دلار",1500],
+  ["defenseShare","سهم بودجه دفاعی از تولید ناخالص داخلی","درصد",10]
+ ]},
+ {key:"industry",label:"۹. صنایع دفاعی",weight:7,fields:[
+  ["defenseProduction","ارزش سالانه تولیدات دفاعی","میلیارد دلار",300],
+  ["defenseExports","ارزش سالانه صادرات دفاعی","میلیارد دلار",150]
+ ]},
+ {key:"technology",label:"۱۰. فناوری و پژوهش",weight:6,fields:[
+  ["researchBudget","هزینه سالانه پژوهش و توسعه دفاعی","میلیارد دلار",100],
+  ["defensePatents","تعداد ثبت اختراع دفاعی مرتبط در سال","مورد",5000]
+ ]},
+ {key:"airDefense",label:"۱۱. پدافند و حفاظت",weight:5,fields:[
+  ["airDefenseUnits","تعداد کلی واحدهای پدافندی ثبت‌شده","واحد",2000],
+  ["radarStations","تعداد ایستگاه‌های راداری ثبت‌شده","واحد",1500]
+ ]},
+ {key:"logistics",label:"۱۲. لجستیک و پشتیبانی",weight:5,fields:[
+  ["logisticsVehicles","وسایل نقلیه پشتیبانی","دستگاه",100000],
+  ["transportCapacity","ظرفیت ترابری و پشتیبانی سالانه","واحد شاخص",1000000]
+ ]},
+ {key:"training",label:"۱۳. آموزش و آمادگی",weight:4,fields:[
+  ["annualTraining","تعداد نیروهای آموزش‌دیده در سال","نفر",500000],
+  ["trainingCenters","مراکز آموزشی نظامی","مرکز",500]
+ ]},
+ {key:"command",label:"۱۴. فرماندهی و ارتباطات",weight:3,fields:[
+  ["militarySatellites","ماهواره‌های نظامی و ارتباطی ثبت‌شده","ماهواره",300],
+  ["communicationStations","ایستگاه‌های ارتباطی ثبت‌شده","ایستگاه",2000]
+ ]},
+ {key:"intelligence",label:"۱۵. اطلاعات و شناسایی",weight:3,fields:[
+  ["reconSatellites","ماهواره‌های شناسایی ثبت‌شده","ماهواره",200],
+  ["reconAircraft","هواگردهای شناسایی ثبت‌شده","فروند",500]
+ ]},
+ {key:"cooperation",label:"۱۶. همکاری و تجربه دفاعی",weight:2,fields:[
+  ["defenseAgreements","توافق‌نامه‌های دفاعی فعال","مورد",100],
+  ["peacekeepingPersonnel","مشارکت سالانه در مأموریت‌های صلح‌بانی","نفر",50000]
+ ]}
+];
+
+const allFields=categories.flatMap(c=>c.fields.map(f=>({
+ key:f[0],label:f[1],unit:f[2],cap:f[3],category:c.key
+})));
+
+const FIELD_MAP=Object.fromEntries(allFields.map(f=>[f.key,f]));
+const WEIGHT_TOTAL=categories.reduce((s,c)=>s+c.weight,0);
+
+function num(v){
+ const n=Number(v);
+ return Number.isFinite(n)&&n>0?n:0;
+}
+
+function fmt(v){
+ return new Intl.NumberFormat(language==="fa"?"fa-IR":"en-US").format(v||0);
+}
+
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function getStat(country,key){
+ return country.stats&&country.stats[key]!==undefined&&country.stats[key]!==null&&country.stats[key]!==""?
+  Number(country.stats[key]):null;
+}
+
+function hasStat(country,key){
+ const v=getStat(country,key);
+ return v!==null&&Number.isFinite(v)&&v>=0;
+}
+
+function fixedScore(value,cap){
+ if(value===null||value===undefined)return null;
+ if(cap<=0)return 0;
+ return Math.min(100,Math.log1p(Math.max(0,value))/Math.log1p(cap)*100);
+}
+
+function relativeScore(value,max){
+ if(value===null||value===undefined)return null;
+ if(max<=0)return 0;
+ return Math.min(100,Math.log1p(Math.max(0,value))/Math.log1p(max)*100);
+}
+
+/* محاسبه امتیازها */
+function calculateScores(){
+ const maxima={};
+
+ allFields.forEach(f=>{
+  const values=countries.map(c=>getStat(c,f.key)).filter(v=>v!==null&&Number.isFinite(v));
+  maxima[f.key]=values.length?Math.max(...values):0;
+ });
+
+ countries.forEach(country=>{
+  let totalWeighted=0,availableWeight=0;
+  const categoryScores={};
+  const categoryCoverage={};
+
+  categories.forEach(cat=>{
+   let sum=0,count=0;
+
+   cat.fields.forEach(raw=>{
+    const f=FIELD_MAP[raw[0]];
+    if(!hasStat(country,f.key))return;
+
+    const value=getStat(country,f.key);
+    const fixed=fixedScore(value,f.cap);
+    const relative=relativeScore(value,maxima[f.key]);
+    sum+=(fixed*0.5)+(relative*0.5);
+    count++;
+   });
+
+   if(count){
+    const score=sum/count;
+    categoryScores[cat.key]=score;
+    categoryCoverage[cat.key]=count/cat.fields.length;
+    totalWeighted+=score*cat.weight;
+    availableWeight+=cat.weight;
+   }else{
+    categoryScores[cat.key]=null;
+    categoryCoverage[cat.key]=0;
+   }
+  });
+
+  country.categoryScores=categoryScores;
+  country.categoryCoverage=categoryCoverage;
+  country.score=availableWeight?totalWeighted/availableWeight:0;
+  country.coverage=availableWeight/WEIGHT_TOTAL*100;
+  country.availableWeight=availableWeight;
+ });
+
+ countries.sort((a,b)=>b.score-a.score);
+}
+
+/* ساخت فرم اطلاعات */
+function buildFields(){
+ const container=document.getElementById("fields");
+
+ container.innerHTML=categories.map(cat=>`
+  <section class="group">
+   <div class="section-title">
+    <h4>${esc(cat.label)}</h4>
+    <span class="badge">وزن ${cat.weight} از ۱۰۰</span>
+   </div>
+   <div class="form-grid">
+    ${cat.fields.map(raw=>{
+     const f=FIELD_MAP[raw[0]];
+     return `<div class="field">
+      <label for="f_${f.key}">${esc(f.label)}</label>
+      <input id="f_${f.key}" type="number" min="0" step="any"
+       inputmode="decimal" placeholder="عدد ${esc(f.unit)} را وارد کنید">
+      <small>واحد: ${esc(f.unit)} · معیار ثابت جهانی: ${fmt(f.cap)}</small>
+     </div>`;
+    }).join("")}
+   </div>
+  </section>
+ `).join("");
+
+ restoreFormDraft();
+}
+
+/* مدیریت پیش‌نویس فرم */
+function collectFormValues(){
+ const values={};
+ const form=document.getElementById("countryForm");
+ if(!form)return values;
+
+ form.querySelectorAll("input").forEach(input=>{
+  if(input.id)values[input.id]=input.value;
+ });
+
+ return values;
+}
+
+let draftTimer=null;
+
+function saveFormDraft(){
+ const form=document.getElementById("countryForm");
+ if(!form)return;
+
+ const draft={
+  editId:document.getElementById("editId").value||"",
+  values:collectFormValues(),
+  savedAt:Date.now()
+ };
+
+ try{
+  localStorage.setItem(DRAFT_KEY,JSON.stringify(draft));
+ }catch(e){console.error("Draft save:",e);}
+}
+
+function scheduleDraftSave(){
+ clearTimeout(draftTimer);
+ draftTimer=setTimeout(saveFormDraft,150);
+}
+
+function restoreFormDraft(){
+ let draft=null;
+
+ try{
+  const raw=localStorage.getItem(DRAFT_KEY);
+  if(raw)draft=JSON.parse(raw);
+ }catch(e){console.error("Draft restore:",e);}
+
+ if(!draft||!draft.values)return;
+
+ const edit=document.getElementById("editId");
+ if(edit)edit.value=draft.editId||"";
+
+ Object.entries(draft.values).forEach(([id,value])=>{
+  const input=document.getElementById(id);
+  if(input)input.value=value??"";
+ });
+
+ const message=document.getElementById("adminMessage");
+ if(message&&Object.values(draft.values).some(v=>v!=="")){
+  message.textContent="پیش‌نویس ذخیره‌شده بازیابی شد.";
+ }
+}
+
+function clearFormDraft(){
+ try{localStorage.removeItem(DRAFT_KEY);}
+ catch(e){console.error(e);}
+}
+
+/* نمایش رتبه‌بندی */
+function renderTable(){
+ calculateScores();
+
+ const query=document.getElementById("search").value.trim().toLowerCase();
+ const sort=document.getElementById("sort").value;
+ let list=[...countries];
+
+ if(sort==="name")list.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+ if(sort==="budget")list.sort((a,b)=>num(getStat(b,"budget"))-num(getStat(a,"budget")));
+
+ list=list.filter(c=>
+  (c.name||"").toLowerCase().includes(query)||
+  (c.name_en||"").toLowerCase().includes(query)
+ );
+
+ const body=document.getElementById("tableBody");
+
+ if(!list.length){
+  body.innerHTML='<tr><td colspan="7">کشوری یافت نشد.</td></tr>';
+  return;
+ }
+
+ body.innerHTML=list.map(c=>{
+  const rank=countries.indexOf(c)+1;
+  const displayName=language==="en"?(c.name_en||c.name):(c.name||c.name_en);
+
+  const actions=isAdmin?`
+   <td><div class="country-actions">
+    <button data-action="edit" data-id="${esc(c.id)}">ویرایش</button>
+    <button data-action="delete" data-id="${esc(c.id)}">حذف</button>
+    <button data-action="details" data-id="${esc(c.id)}">جزئیات</button>
+   </div></td>`:"";
+
+  return `<tr>
+   <td class="rank">#${fmt(rank)}</td>
+   <td><strong>${esc(displayName)}</strong>
+    <div class="muted small">${esc(language==="en"?c.name:c.name_en||"")}</div></td>
+   <td class="score">${c.score.toFixed(2)} / 100</td>
+   <td>${c.coverage.toFixed(1)}%</td>
+   <td>${hasStat(c,"active")?fmt(getStat(c,"active")):"—"}</td>
+   <td>${hasStat(c,"budget")?fmt(getStat(c,"budget")):"—"}</td>
+   ${actions}
+  </tr>`;
+ }).join("");
+}
+
+/* جزئیات امتیاز هر کشور */
+function showDetails(country){
+ calculateScores();
+
+ const rows=categories.map(cat=>{
+  const score=country.categoryScores[cat.key];
+  const coverage=(country.categoryCoverage[cat.key]||0)*100;
+
+  return `<tr>
+   <td>${esc(cat.label)}</td>
+   <td>${score===null?"نامشخص":score.toFixed(2)+" / 100"}</td>
+   <td>${coverage.toFixed(0)}%</td>
+   <td>${cat.weight}</td>
+  </tr>`;
+ }).join("");
+
+ const html=`<div style="position:fixed;inset:0;background:#000d;z-index:10000;display:flex;align-items:center;justify-content:center;padding:15px" id="detailsOverlay">
+  <div style="background:#111a27;border:1px solid #806b3c;border-radius:16px;padding:18px;width:100%;max-width:750px;max-height:85vh;overflow:auto">
+   <div class="section-title">
+    <h3>${esc(country.name)} — جزئیات امتیاز</h3>
+    <button type="button" onclick="document.getElementById('detailsOverlay').remove()">بستن</button>
+   </div>
+   <p>امتیاز کل: <strong class="score">${country.score.toFixed(2)} / 100</strong></p>
+   <p>پوشش داده: ${country.coverage.toFixed(1)}%</p>
+   <div class="table-wrap"><table>
+    <thead><tr><th>بخش</th><th>امتیاز</th><th>تکمیل داده</th><th>وزن</th></tr></thead>
+    <tbody>${rows}</tbody>
+   </table></div>
+   <p class="small muted">امتیازها ترکیبی از معیار ثابت جهانی و مقایسه نسبی با کشورهای ثبت‌شده هستند.</p>
+  </div>
+ </div>`;
+
+ document.body.insertAdjacentHTML("beforeend",html);
+  }
+  
+/* کلیک روی مدیریت کشورها */
+document.getElementById("tableBody").addEventListener("click",async event=>{
+ const button=event.target.closest("button[data-action]");
+ if(!button)return;
+
+ const country=countries.find(c=>c.id===button.dataset.id);
+ if(!country)return;
+
+ if(button.dataset.action==="details"){
+  showDetails(country);
+  return;
+ }
+
+ if(!isAdmin)return;
+
+ if(button.dataset.action==="edit"){
+  fillForm(country);
+  return;
+ }
+
+ if(button.dataset.action==="delete"){
+  if(!confirm("آیا از حذف این کشور مطمئن هستید؟"))return;
+
+  const {error}=await db.from("wmr_countries").delete().eq("id",country.id);
+
+  if(error){
+   alert("حذف انجام نشد: "+error.message);
+   return;
+  }
+
+  await loadCountries();
+  alert("کشور حذف شد.");
+ }
+});
+
+/* آمار بالای صفحه */
+function updateStats(){
+ document.getElementById("countryCount").textContent=fmt(countries.length);
+
+ document.getElementById("topScore").textContent=countries.length?
+  countries[0].score.toFixed(2)+"/100":"—";
+
+ document.getElementById("updatedAt").textContent=
+  new Date().toLocaleDateString(language==="fa"?"fa-IR":"en-US");
+}
+
+/* پر کردن فرم ویرایش */
+function fillForm(country){
+ document.getElementById("editId").value=country.id;
+ document.getElementById("f_name").value=country.name||"";
+ document.getElementById("f_name_en").value=country.name_en||"";
+
+ allFields.forEach(f=>{
+  const input=document.getElementById("f_"+f.key);
+  if(input)input.value=country.stats?.[f.key]??"";
+ });
+
+ document.getElementById("f_data_year").value=country.data_year||"";
+ document.getElementById("f_source_notes").value=country.source_notes||"";
+
+ saveFormDraft();
+
+ document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
+ document.getElementById("adminMessage").textContent="در حال ویرایش: "+country.name;
+}
+
+/* پاک کردن فرم */
+function resetForm(){
+ document.getElementById("countryForm").reset();
+ document.getElementById("editId").value="";
+ clearFormDraft();
+ document.getElementById("adminMessage").textContent="فرم برای ثبت کشور جدید آماده است.";
+}
+
+/* دریافت اطلاعات از Supabase */
+async function loadCountries(){
+ const body=document.getElementById("tableBody");
+ body.innerHTML='<tr><td colspan="7">در حال دریافت اطلاعات...</td></tr>';
+
+ const {data,error}=await db.from("wmr_countries").select("*");
+
+ if(error){
+  console.error(error);
+  body.innerHTML='<tr><td colspan="7">خطا در دریافت اطلاعات. اتصال پایگاه داده را بررسی کنید.</td></tr>';
+  return;
+ }
+
+ countries=(data||[]).map(row=>({
+  id:row.id,
+  name:row.name||"",
+  name_en:row.name_en||"",
+  stats:row.stats||{},
+  source_notes:row.source_notes||"",
+  data_year:row.data_year||null,
+  updated_at:row.updated_at
+ }));
+
+ calculateScores();
+ renderTable();
+ updateStats();
+}
+
+/* ذخیره یا ویرایش کشور */
+document.getElementById("countryForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+
+ if(!isAdmin){
+  alert("ابتدا وارد حساب مدیر شوید.");
+  return;
+ }
+
+ const name=document.getElementById("f_name").value.trim();
+ const name_en=document.getElementById("f_name_en").value.trim();
+
+ if(!name){
+  alert("نام کشور را وارد کنید.");
+  return;
+ }
+
+ const stats={};
+
+ for(const f of allFields){
+  const input=document.getElementById("f_"+f.key);
+  const value=input?input.value.trim():"";
+
+  if(value==="")continue;
+
+  const n=Number(value);
+
+  if(!Number.isFinite(n)||n<0){
+   alert("مقدار نامعتبر برای: "+f.label);
+   input.focus();
+   return;
+  }
+
+  stats[f.key]=n;
+ }
+
+ const yearValue=document.getElementById("f_data_year").value.trim();
+ const year=yearValue?Number(yearValue):null;
+
+ if(year!==null&&(!Number.isInteger(year)||year<1900||year>2100)){
+  alert("سال داده معتبر نیست.");
+  return;
+ }
+
+ const source_notes=document.getElementById("f_source_notes").value.trim();
+ const id=document.getElementById("editId").value;
+
+ const payload={
+  name,
+  name_en,
+  stats,
+  source_notes,
+  data_year:year,
+  updated_at:new Date().toISOString()
+ };
+
+ const saveBtn=document.getElementById("saveBtn");
+ saveBtn.disabled=true;
+ saveBtn.textContent="در حال ذخیره...";
+
+ try{
+  let result;
+
+  if(id){
+   result=await db.from("wmr_countries").update(payload).eq("id",id);
+  }else{
+   result=await db.from("wmr_countries").insert(payload);
+  }
+
+  if(result.error)throw result.error;
+
+  clearFormDraft();
+  document.getElementById("countryForm").reset();
+  document.getElementById("editId").value="";
+  document.getElementById("adminMessage").textContent="اطلاعات کشور با موفقیت ذخیره شد.";
+
+  await loadCountries();
+  alert("اطلاعات کشور با موفقیت ذخیره شد.");
+
+ }catch(error){
+  console.error(error);
+  alert("ذخیره انجام نشد: "+(error.message||"خطای نامشخص"));
+  saveFormDraft();
+
+ }finally{
+  saveBtn.disabled=false;
+  saveBtn.textContent="ذخیره کشور";
+ }
+});
+
+/* ورود مدیر */
+function showLogin(){
+ document.getElementById("loginModal").classList.remove("hidden");
+ document.getElementById("loginError").textContent="";
+ document.getElementById("adminPasswordInput").value="";
+}
+
+function closeLogin(){
+ document.getElementById("loginModal").classList.add("hidden");
+}
+
+async function loginWithPassword(){
+ const email=document.getElementById("adminEmailInput").value.trim().toLowerCase();
+ const password=document.getElementById("adminPasswordInput").value;
+ const errorBox=document.getElementById("loginError");
+ const button=document.getElementById("loginSubmitBtn");
+
+ errorBox.textContent="";
+
+ if(email!==ADMIN_EMAIL.toLowerCase()){
+  errorBox.textContent="این ایمیل اجازه ورود به پنل مدیریت را ندارد.";
+  return;
+ }
+
+ if(!password){
+  errorBox.textContent="رمز عبور را وارد کنید.";
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent="در حال بررسی...";
+
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+
+  if(error)throw error;
+
+  if(!data.user||data.user.email?.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
+   await db.auth.signOut();
+   throw new Error("حساب مدیر معتبر نیست.");
+  }
+
+  document.getElementById("adminPasswordInput").value="";
+  closeLogin();
+
+  isAdmin=true;
+  updateAuthUI();
+
+  alert("ورود مدیر موفق بود.");
+
+ }catch(error){
+  console.error(error);
+  errorBox.textContent="ورود ناموفق بود. ایمیل و رمز عبور را بررسی کنید.";
+
+ }finally{
+  button.disabled=false;
+  button.textContent="ورود به پنل مدیریت";
+ }
+}
+
+/* خروج مدیر */
+async function logout(){
+ const {error}=await db.auth.signOut();
+
+ if(error){
+  alert("خروج ناموفق بود: "+error.message);
+  return;
+ }
+
+ isAdmin=false;
+ updateAuthUI();
+}
+
+/* به‌روزرسانی دسترسی مدیر */
+function updateAuthUI(){
+ document.getElementById("adminPanel").classList.toggle("hidden",!isAdmin);
+ document.getElementById("loginBtn").classList.toggle("hidden",isAdmin);
+ document.getElementById("logoutBtn").classList.toggle("hidden",!isAdmin);
+ document.getElementById("actionHead").classList.toggle("hidden",!isAdmin);
+
+ renderTable();
+}
+
+/* بررسی نشست قبلی مدیر */
+db.auth.onAuthStateChange((event,session)=>{
+ isAdmin=!!session?.user&&
+  session.user.email?.toLowerCase()===ADMIN_EMAIL.toLowerCase();
+
+ updateAuthUI();
+});
+
+/* خروجی JSON */
+function exportData(){
+ if(!isAdmin)return;
+
+ calculateScores();
+
+ const output=countries.map(c=>({
+  name:c.name,
+  name_en:c.name_en,
+  stats:c.stats,
+  score:Number(c.score.toFixed(2)),
+  coverage:Number(c.coverage.toFixed(2)),
+  categoryScores:c.categoryScores,
+  data_year:c.data_year,
+  source_notes:c.source_notes
+ }));
+
+ const blob=new Blob(
+  [JSON.stringify(output,null,2)],
+  {type:"application/json"}
+ );
+
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download="world-military-ranking.json";
+ a.click();
+
+ URL.revokeObjectURL(url);
+}
+
+/* تغییر زبان */
+function toggleLanguage(){
+ language=language==="fa"?"en":"fa";
+
+ document.documentElement.lang=language;
+ document.documentElement.dir=language==="fa"?"rtl":"ltr";
+
+ document.getElementById("langBtn").textContent=
+  language==="fa"?"English":"فارسی";
+
+ document.getElementById("subtitle").textContent=
+  language==="fa"?
+  "سامانه جامع رتبه‌بندی آماری نظامی جهان":
+  "Global Military Statistics Ranking System";
+
+ document.getElementById("rankingTitle").textContent=
+  language==="fa"?"رتبه‌بندی جهانی":"Global Ranking";
+
+ document.getElementById("search").placeholder=
+  language==="fa"?"جستجوی کشور...":"Search country...";
+
+ renderTable();
+ updateStats();
+}
+
+/* ذخیره پیش‌نویس هنگام تایپ */
+const countryForm=document.getElementById("countryForm");
+
+countryForm.addEventListener("input",scheduleDraftSave);
+countryForm.addEventListener("change",saveFormDraft);
+
+/* ذخیره هنگام رفتن برنامه به پس‌زمینه */
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="hidden"){
+  clearTimeout(draftTimer);
+  saveFormDraft();
+ }
+});
+
+window.addEventListener("pagehide",()=>{
+ clearTimeout(draftTimer);
+ saveFormDraft();
+});
+
+window.addEventListener("beforeunload",()=>{
+ clearTimeout(draftTimer);
+ saveFormDraft();
+});
+
+/* راه‌اندازی اولیه */
+buildFields();
+restoreFormDraft();
+loadCountries();
+
+</script>
+</body>
+</html>
